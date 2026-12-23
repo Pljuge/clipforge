@@ -14,7 +14,7 @@ if errorlevel 1 (
 
 if not exist "node_modules\express" (
   echo.
-  echo   First run: installing. This downloads ffmpeg and yt-dlp.
+  echo   First run: downloading about 500 MB. This can take a few minutes.
   echo.
   rem yt-dlp.exe is standalone on Windows, so its Python check does not apply.
   set YOUTUBE_DL_SKIP_PYTHON_CHECK=1

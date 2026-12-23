@@ -58,7 +58,8 @@ ffmpeg and yt-dlp are downloaded for you during install.
 
 1. Install [Node.js](https://nodejs.org) (the LTS version).
 2. Download this project with **Code → Download ZIP** and extract it, or clone it.
-3. Double-click **`start.bat`**. The first run installs everything.
+3. Double-click **`start.bat`**. The first run downloads about 500 MB and can take a
+   few minutes. Wait for "ClipForge running".
 4. Open <http://localhost:5177>.
 
 Prefer a terminal? In PowerShell:
