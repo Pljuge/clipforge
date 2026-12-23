@@ -414,6 +414,10 @@ function addClipCard(clip) {
     </div>`;
 
   wireRating(card, clip);
+  // Tell the server this clip was taken. The browser still does the download itself.
+  card.querySelector('a.download').addEventListener('click', () => {
+    fetch(`/api/jobs/${currentJobId}/clips/${clip.index}/downloaded`, { method: 'POST', keepalive: true }).catch(() => {});
+  });
   clipGrid.appendChild(card);
   $('results-count').textContent = `${clipGrid.children.length} ready`;
   if (clip.rating) markRated(card, clip.rating);

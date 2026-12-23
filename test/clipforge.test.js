@@ -8,6 +8,7 @@ import { sanitizeClips } from '../server/steps/analyze.js';
 import { analyze as heuristic } from '../server/steps/providers/heuristic.js';
 import { buildAss, cropBox, renderClip } from '../server/steps/render.js';
 import { friendlyError, probeVideoStream } from '../server/steps/download.js';
+import { isReady } from '../server/publish-queue.js';
 import { checkBinaries, FFMPEG } from '../server/util/bin.js';
 import { run } from '../server/util/proc.js';
 
@@ -94,6 +95,13 @@ test('crop box is a centred 9:16 window', () => {
 test('YouTube bot check is not reported as an age restriction', () => {
   assert.match(friendlyError(new Error("Sign in to confirm you’re not a bot")).message, /not a bot/);
   assert.match(friendlyError(new Error('Sign in to confirm your age')).message, /age-restricted/);
+});
+
+test('the publisher may only take a clip that was both downloaded and upvoted', () => {
+  assert.equal(isReady({ downloadedAt: 1, rating: 'up' }), true);
+  assert.equal(isReady({ downloadedAt: 1, rating: null }), false);
+  assert.equal(isReady({ downloadedAt: 1, rating: 'down' }), false);
+  assert.equal(isReady({ downloadedAt: null, rating: 'up' }), false);
 });
 
 test('ffmpeg renders a captioned 1080x1920 clip', async () => {

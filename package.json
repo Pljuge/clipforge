@@ -16,7 +16,10 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
-    "test": "node --test"
+    "test": "node --test",
+    "publisher": "node publisher/cli.js",
+    "publisher:login": "node publisher/auth.js",
+    "analyst": "node analyst/collect.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.121.0",

@@ -7,6 +7,7 @@ import { createJob, getJob, listJobs, snapshot, addChatTurn } from './jobs.js';
 import { runPipeline, reselect, pruneWorkDirs, OUTPUT_DIR } from './pipeline.js';
 import { chat, chatStatus } from './chat.js';
 import { recordRating, summary as feedbackSummary, allRatings, clearRatings } from './feedback.js';
+import { noteDownload, noteRating } from './publish-queue.js';
 import { MODEL, hasKey } from './steps/providers/anthropic.js';
 import { status as ollamaStatus, MODEL as OLLAMA_MODEL } from './steps/providers/ollama.js';
 import { status as whisperStatus } from './steps/whisper.js';
@@ -92,7 +93,20 @@ app.post('/api/jobs/:id/clips/:index/rating', (req, res) => {
   clip.rating = rating;
   clip.ratingNote = String(req.body?.note || '').trim();
 
+  // Half of the publisher's go-ahead: a clip needs a download AND a thumbs up.
+  noteRating(job, clip, rating, req.body?.note);
+
   res.json({ ok: true, feedback: feedbackSummary() });
+});
+
+/** Download MP4 was clicked - the other half of the publisher's go-ahead. */
+app.post('/api/jobs/:id/clips/:index/downloaded', (req, res) => {
+  const job = getJob(req.params.id);
+  const clip = job?.clips[Number(req.params.index)];
+  if (!clip) return res.status(404).json({ error: 'No such clip' });
+
+  noteDownload(job, clip);
+  res.json({ ok: true });
 });
 
 /** What it has learned so far, and a way to wipe it. */

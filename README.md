@@ -11,7 +11,18 @@ on their own, and gives you ready-to-post 1080×1920 MP4s with word-by-word
 highlighted captions. It is a free, self-hosted alternative to tools like Opus
 Clip, and it works with no account, no API key and no AI model at all.
 
+When you are ready, it can also **upload to your own YouTube channel, schedule the videos
+and track how they do**.
+
 ![ClipForge showing four finished clips cut from a NASA interview](docs/screenshot.jpg)
+
+## Start here
+
+| Step | Guide |
+|---|---|
+| **1. Make clips** | [Quick start](#quick-start) below. Takes a few minutes. |
+| **2. Automate YouTube** (optional) | [YouTube automation](docs/YOUTUBE.md). About 15 minutes of setup. |
+| **3. See how it was made** | [How I built it](docs/HOW-I-BUILT-IT.md): the order, the prompts and the mistakes |
 
 ## Contents
 
@@ -20,6 +31,7 @@ Clip, and it works with no account, no API key and no AI model at all.
 - [Using it](#using-it)
 - [Choosing an analyzer](#choosing-an-analyzer)
 - [Speech-to-text (optional)](#speech-to-text-optional)
+- [YouTube automation (optional)](#youtube-automation-optional)
 - [Configuration](#configuration)
 - [How it works](#how-it-works)
 - [Project layout](#project-layout)
@@ -40,6 +52,7 @@ Clip, and it works with no account, no API key and no AI model at all.
 - **Rate clips up or down** and your ratings steer future picks.
 - **Local speech-to-text** with whisper.cpp for videos that have no captions.
 - **Live progress** in the browser while it works.
+- **YouTube automation:** upload, schedule and track clips on your own channel.
 
 ## Quick start
 
@@ -156,6 +169,18 @@ without any, add [whisper.cpp](https://github.com/ggml-org/whisper.cpp):
 
 It runs on the CPU. On a Ryzen 5 7600, a 10-minute video took about 70 seconds.
 
+## YouTube automation (optional)
+
+Once you have clips you like, ClipForge can publish them for you:
+
+1. You **download** a clip and give it a **thumbs up**. Nothing is published without both.
+2. The **publisher** uploads it to your channel, as private, public or on a schedule.
+3. The **analyst** collects the numbers each day, so you can see what works.
+4. With [Claude Code](https://claude.com/claude-code), the included `publish-clips` skill
+   writes the titles, and learns your style from your corrections. This part is optional.
+
+**[Follow the setup guide →](docs/YOUTUBE.md)**
+
 ## Configuration
 
 No configuration is required. To change something, copy `.env.example` to `.env`,
@@ -173,6 +198,7 @@ edit it, and restart.
 | `CLIPFORGE_CHAT_PROVIDER` | `auto` | Chat backend: `auto`, `ollama` or `anthropic` |
 | `WHISPER_MODEL` | `small.en` | Speech-to-text model |
 | `WHISPER_BIN` | in `tools/whisper` | Path to `whisper-cli` |
+| `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET` | none | For the [YouTube automation](docs/YOUTUBE.md) |
 
 The less common settings are documented in [`.env.example`](.env.example).
 
@@ -216,6 +242,7 @@ server/
   jobs.js               Jobs, held in memory
   chat.js               Chat about a finished video
   feedback.js           Ratings, and how they steer later runs
+  publish-queue.js      Clips you downloaded and approved
   steps/
     download.js         yt-dlp: details, video and captions
     transcript.js       Captions to timed words
@@ -225,6 +252,10 @@ server/
     render.js           Captions, cropping and encoding
   util/                 Program paths, process runner, time formatting
 public/                 The web page
+publisher/              YouTube sign-in, uploads, scheduling and PLAYBOOK.md
+analyst/                YouTube statistics
+.claude/skills/         The publish-clips skill for Claude Code
+docs/                   YouTube guide and how it was built
 test/                   Automated tests
 tools/mock-ollama.mjs   Fake Ollama server for working on chat
 ```
@@ -258,18 +289,20 @@ Issues and pull requests are welcome.
 ## Privacy, security and legal
 
 - **Your data stays on your computer**, apart from downloading the video itself.
-  The one exception is the Claude API option, which sends the transcript, your
-  instructions and your rated examples to Anthropic.
+  The Claude API option is an exception: it sends the transcript, your
+  instructions and your rated examples to Anthropic. The YouTube automation, if you set
+  it up, talks to your YouTube channel, and Claude Code reads the clips it publishes.
 - **There is no login.** ClipForge only accepts connections from your own computer
   by default. Do not set `HOST` to anything else on a network you do not trust, and
   do not put it on the public internet.
-- **Keep `.env` private.** It can hold API keys. Git already ignores it.
+- **Keep `.env` and `data/` private.** They can hold API keys and your YouTube sign-in. Git
+  already ignores both.
 - **Only use videos you own or have permission to reuse**, and follow the terms of
   the site you download from. You are responsible for what you make and publish.
 
 Screenshot footage: [NASA Goddard](https://www.youtube.com/watch?v=rgVKp8ahU4A).
 NASA does not endorse this project. ClipForge is not affiliated with YouTube, Opus
-Clip or Anthropic.
+Clip or Anthropic. Built with the help of Claude Code.
 
 ## License
 
