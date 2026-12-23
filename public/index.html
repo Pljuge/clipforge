@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ClipForge</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">✂</span>
+        <div>
+          <h1>ClipForge</h1>
+          <p class="tagline">Paste a link. Get shorts.</p>
+        </div>
+      </div>
+      <div id="health" class="health"></div>
+    </header>
+
+    <main>
+      <section class="panel">
+        <form id="job-form" autocomplete="off">
+          <div class="url-row">
+            <input
+              id="url"
+              type="url"
+              name="url"
+              placeholder="https://www.youtube.com/watch?v=..."
+              required
+            />
+            <button id="submit" type="submit">Find clips</button>
+          </div>
+
+          <label class="brief-field">
+            <span>What should it look for? <em>optional</em></span>
+            <textarea
+              id="brief"
+              rows="2"
+              placeholder="e.g. moments where the guest disagrees with the host, or anything with concrete numbers and dollar figures"
+            ></textarea>
+          </label>
+
+          <div class="provider-row">
+            <label for="provider">Analyzed by</label>
+            <select id="provider">
+              <option value="anthropic">Claude API — best quality</option>
+              <option value="ollama">Ollama — local model, no API</option>
+              <option value="heuristic">Heuristic — no model at all</option>
+            </select>
+            <span id="provider-note" class="provider-note"></span>
+          </div>
+
+          <details class="options">
+            <summary>Options</summary>
+            <div class="options-grid">
+              <label>
+                <span>Clips to find</span>
+                <input id="clipCount" type="number" min="1" max="12" value="6" />
+              </label>
+
+              <label>
+                <span>Framing</span>
+                <select id="layout">
+                  <option value="crop">Centre crop (fills frame)</option>
+                  <option value="blur">Fit with blurred background</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Captions</span>
+                <select id="captionStyle">
+                  <option value="karaoke">Karaoke highlight</option>
+                  <option value="plain">Plain white</option>
+                  <option value="none">No captions</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Source quality</span>
+                <select id="maxHeight">
+                  <option value="1080">Up to 1080p</option>
+                  <option value="720">Up to 720p (faster)</option>
+                  <option value="1440">Up to 1440p</option>
+                </select>
+              </label>
+
+              <label class="checkbox">
+                <input id="uppercase" type="checkbox" checked />
+                <span>UPPERCASE captions</span>
+              </label>
+
+              <label class="checkbox">
+                <input id="keepSource" type="checkbox" />
+                <span>Keep source even if the run fails</span>
+              </label>
+            </div>
+          </details>
+        </form>
+
+        <p id="form-error" class="error hidden"></p>
+      </section>
+
+      <section id="progress" class="panel hidden">
+        <div class="progress-head">
+          <div id="meta" class="meta"></div>
+          <button id="progress-toggle" type="button" class="linkish">hide steps</button>
+        </div>
+        <ol id="steps" class="steps"></ol>
+        <details class="log-wrap">
+          <summary>Activity log</summary>
+          <pre id="log" class="log"></pre>
+        </details>
+      </section>
+
+      <section id="results" class="hidden">
+        <div class="results-head">
+          <h2>Clips</h2>
+          <span id="results-count" class="muted"></span>
+          <span id="rating-hint" class="muted rating-hint">
+            Rate these and it will learn what you like
+          </span>
+        </div>
+        <div id="clips" class="clip-grid"></div>
+      </section>
+
+      <section id="chat-panel" class="panel hidden">
+        <div class="chat-head">
+          <h2>Ask about this video</h2>
+          <span id="chat-model" class="muted"></span>
+        </div>
+        <div id="chat-log" class="chat-log"></div>
+        <form id="chat-form" class="chat-input">
+          <input
+            id="chat-message"
+            type="text"
+            placeholder="What's in this video? Or: find the funniest bits instead"
+            autocomplete="off"
+          />
+          <button id="chat-send" type="submit">Send</button>
+        </form>
+        <p class="chat-hint muted">
+          Ask what's in the video, or describe different clips and it will re-cut them.
+        </p>
+      </section>
+
+      <section id="empty-state" class="empty-state">
+        <p>Paste a YouTube link above to get started.</p>
+        <p class="muted">
+          Clips land in <code>output/</code> as vertical MP4s with captions burned in.
+        </p>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>

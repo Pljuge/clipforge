@@ -1,0 +1,17 @@
+node_modules/
+
+# Secrets and personal data - never commit these
+.env
+.env.*
+!.env.example
+data/
+cookies*.txt
+
+# Generated
+work/
+output/
+tmp/
+*.log
+
+# Optional whisper.cpp binaries and models (hundreds of MB)
+tools/whisper/
